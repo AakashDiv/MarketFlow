@@ -28,7 +28,7 @@ const userSchema = mongoose.Schema({
           type:String,
           required:true,
           select:false,
-          maxlength: [20, "password can not be exceed 20 character"]
+          maxlength: [6, "password can not be exceed 6 character"]
      },
      phone:{
           type:String,
@@ -39,14 +39,14 @@ const userSchema = mongoose.Schema({
          type:Boolean,
          default:false
      },
-     role:{
+     roles:{
           type:String,
-          enum:["user", "vendor", "admin"],
-          default: "user"
+          enum:["customer", "vendor", "admin"],
+          default: "customer"
      },
      accountStatus:{
              type:String,
-             enum:["pending", "approve", "reject"],
+             enum:["active", "blocked", "deactive"],
              default: "pending"
      }
 }
@@ -61,5 +61,8 @@ userSchema.pre("save", async function(){
 })
 
 userSchema.methods.comparePassword = async function(userPassword){
-          return this.password = await bcrypt.compare(userPassword, this.password)
+      this.password = await bcrypt.compare(userPassword, this.password)
 }
+
+const Users = mongoose.model("Users", userSchema)
+module.exports = Users

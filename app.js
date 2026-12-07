@@ -1,8 +1,20 @@
 
 require("dotenv").config()
 const express = require("express");
+const morgan = require("morgan");
+const helmet = require("helmet")
+const cors = require("cors")
+const rateLimit = require("express-rate-limit");
 
 const app = express();
+
+app.use(helmet);
+app.use(morgan("dev"))
+app.use(cors());
+app.use(rateLimit())
+app.use(express.json())
+app.use(express.urlencoded())
+app.use(cookieParser())
 
 
 //middlewares
@@ -11,7 +23,8 @@ const notFound = require('./middlewares/notFound')
 const errorHandler = require("./middlewares/errorHandler")
 
 //routes
-const authRoute = require("./routes/auth/auth.route")
+const authRoute = require("./routes/auth/auth.route");
+const cookieParser = require("cookie-parser");
 
 
 app.get("/", (req, res)=>{

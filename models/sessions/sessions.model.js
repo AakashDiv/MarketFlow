@@ -5,11 +5,13 @@ const sessionSchema = mongoose.Schema({
        userId:{
            type:mongoose.Schema.Types.ObjectId,
            ref:"Users",
-           required:true
+           required:true,
+           index:true
        },
        refreshToken:{
            type:String,
-           required:true
+           required:true,
+           unique:true
        },
        isRevoked:{
         type:Boolean,
@@ -17,6 +19,8 @@ const sessionSchema = mongoose.Schema({
        },
        expiresAt:{
           type: Date,
+          required:true,
+          expires: 0
        },
        userAgent:{
           type:String,
@@ -27,4 +31,7 @@ const sessionSchema = mongoose.Schema({
           default: "Unknown"
        }
 }, {timestamps : true} );
+
+const Sessions = mongoose.model("Session", sessionSchema);
+module.exports = Sessions
 

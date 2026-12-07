@@ -2,9 +2,17 @@
 const express = require("express");
 const Route = express.Router();
 
-Route.get("/register", (req, res, next)=>{
-       return res.status(200).json("register api run successfuly")
-})
+const {
+    registerController,
+    loginController,
+    refreshTokenController,
+    logoutController,
+    forgotController,
+    profileController
+} = require("../../controllers/auth/auth.controller")
+
+
+Route.post("/auth/register", registerController)
 
 
 module.exports = Route
