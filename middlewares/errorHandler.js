@@ -1,8 +1,8 @@
 
-const {CustomApiError} = require("../utils/CustomApiError")
+const CustomApiError = require("../utils/CustomApiError")
 
 const errorHandler = async(error, req, res , next)=>{
-          
+        console.log("error message ==", error.message, "error", error)
      if(error instanceof CustomApiError){
            return res.status(error.statusCode).json({
                message: error.message,

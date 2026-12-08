@@ -1,5 +1,5 @@
 const Users = require("../../models/users/users.model");
-const { BadRequest } = require("../../utils/BadRequest");
+const { BadRequest } = require("../../utils/index");
 
 const registerValidation = async (req, res, next) => {
   const { name, email, phone, password, role } = req.body;

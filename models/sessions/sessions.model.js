@@ -17,7 +17,7 @@ const sessionSchema = mongoose.Schema({
         type:Boolean,
         default: false
        },
-       expiresAt:{
+       expireAt:{
           type: Date,
           required:true,
           expires: 0

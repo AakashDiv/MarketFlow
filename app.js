@@ -8,7 +8,7 @@ const cookieParser = require("cookie-parser");
 
 const app = express();
 
-app.use(helmet);
+app.use(helmet());
 app.use(morgan("dev"));
 app.use(cors());
 app.use(rateLimit());
@@ -44,7 +44,7 @@ app.get("/api/v1/health-check", (req, res) => {
 
     return res.status(200).json(reponse);
   } catch (error) {
-    console.log("Server Health in not Good", error);
+    console.log("Server Health in not Good", error.message);
     throw new Error("Server Health in not Good", error);
   }
 });
