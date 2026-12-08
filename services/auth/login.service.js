@@ -9,14 +9,14 @@ const loginService = async(userData)=>{
        const {name, email, phone, password, role} = userData;
 
        //check user exist
-       const user = await Users.exists({email: email});
+       const user = await Users.findOne({email: email}).select("+ password")
 
        if(!user){
-            return next(new BadRequest("User does not exist"))
+            return next(new BadRequest("Invalid email or password"))
        }
 
       //check password compare
-      const isPasswordValid = await Users.comparePassword(password);
+      const isPasswordValid =  user.comparePassword(password);
       if(!isPasswordValid){
         return next(new BadRequest("Password incorrect"))
       }
@@ -54,8 +54,8 @@ const loginService = async(userData)=>{
         refreshToken: hashedRefreshToken,
        isRevoked: false,
        userAgent: meta.userAgent,
-       userIpAddress: meta.ipAddress,
-       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
+       ipAddress: meta.ipAddress,
+       expireAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
    })
 
 
@@ -71,7 +71,7 @@ const loginService = async(userData)=>{
     role: user.role,
   }, 
   accessToken,
-  refreshToken,
+  refereshToken,
    }
 
 

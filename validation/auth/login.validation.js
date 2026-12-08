@@ -2,10 +2,10 @@
 const {BadRequest} = require("../../utils/index")
 
 const loginValidation = async(req, res, next)=>{
-          const{name, email} = req.body;
+          const{name, email , password} = req.body;
 
           //check all fields
-          if(!name || typeof name !== "object" || !email || !password || !role){
+          if(!name || typeof name !== "object" || !name.firstname || !name.lastname || !email || !password ){
                 return next(new BadRequest('All Fields are required'))
           }
 

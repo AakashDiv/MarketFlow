@@ -10,7 +10,7 @@ const registerService = async (userData) => {
   const emailTaken = await Users.exists({ email: email });
 
   if (emailTaken) {
-    return next(new BadRequest("User already register"));
+     throw new Error (new BadRequest("User already register"));
   }
 
   //create user
@@ -54,15 +54,18 @@ const registerService = async (userData) => {
        refreshToken: hashedRefreshToken,
        isRevoked: false,
        userAgent: meta.userAgent,
-       userIpAddress: meta.ipAddress,
-       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
+       ipAddress: meta.ipAddress,
+       expireAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
   })
 
 
   return {
   user: {
     id: user._id,
-    name: user.name,
+   name: {
+         firstname: user.name.firstname,
+         lastname: user.name.lastname,
+    },
     email: user.email,
     phone: user.phone,
     role: user.role,

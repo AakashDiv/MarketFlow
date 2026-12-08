@@ -5,7 +5,7 @@ const {Unauthorized} = require("../../utils/index");
 const JWT = require("jsonwebtoken");
 const {createAccessToken, createRefreshToken, hashToken} = require("../../services/auth/auth.service")
 
-const refreshTokenService = async(req, res, next)=>{
+const refreshTokenService = async(req)=>{
            const incomingToken = req.cookies.refreshToken
            if(!incomingToken){
                 return next(new Unauthorized("refresh token missing") ) 
@@ -27,20 +27,20 @@ const refreshTokenService = async(req, res, next)=>{
             {userId: decode.userID},
             {$set : {isRevoked: true}}
         )
-          return next(new Unauthorized("session reuse detect. please login again"))
+          throw new Error (new Unauthorized("session reuse detect. please login again"))
      }
 
 
      if(session.expireAt <= new Date()){
-           return next(new Unauthorized("Session expired"))
+           throw new Error(new Unauthorized("Session expired"))
      }
 
 
-     const user = await Users.findById(decode.userID).select("_id role");
+     const user = await Users.findById(decode.userID);
 
      if(!user){
             await Sessions.deleteOne({_id: session._id})
-            return next(new Unauthorized("user no longer exist"))
+            throw new Error(new Unauthorized("user no longer exist"))
      }
 
 const payload = {
@@ -48,8 +48,8 @@ const payload = {
      role: user.role
 }
        //Create Access token
-  const accessToken = createAccessToken(payload);
-  const refereshToken = createRefreshToken(payload);
+  const accessToken = await createAccessToken(payload);
+  const refereshToken = await createRefreshToken(payload);
   const hashedRefreshToken = hashToken(refereshToken)
 
   res.cookie("accessToken",accessToken, {
@@ -72,15 +72,18 @@ const payload = {
        refreshToken: hashedRefreshToken,
        isRevoked: false,
        userAgent: meta.userAgent,
-       userIpAddress: meta.ipAddress,
-       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
+       ipAddress: meta.ipAddress,
+       expireAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
   })
 
 
  return {
       user: {
     id: user._id,
-    name: user.name,
+   name: {
+         firstname: user.name.firstname,
+         lastname: user.name.lastname,
+    },
     email: user.email,
     phone: user.phone,
     role: user.role,
