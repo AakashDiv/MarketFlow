@@ -3,8 +3,6 @@ const Users = require("../../models/users/users.model");
 const { Unauthorized } = require("../../utils/index");
 const JWT = require("jsonwebtoken");
 const {
-  createAccessToken,
-  createRefreshToken,
   hashToken,
   createAccessTokenRefreshToken,
 } = require("../../services/auth/auth.service");
@@ -12,7 +10,7 @@ const {
 const refreshTokenService = async (res, req, meta) => {
   const incomingToken = req.cookies.refreshToken;
   if (!incomingToken) {
-    return next(new Unauthorized("refresh token missing"));
+     throw new Unauthorized("refresh token missing");
   }
   let decode;
   try {
@@ -23,7 +21,7 @@ const refreshTokenService = async (res, req, meta) => {
   let tokenHash = hashToken(incomingToken);
 
   //check session
-  const session = await Sessions.findOne({ refreshToken: tokenHash });
+  const session = await Sessions.findOneAndUpdate({ refreshToken: tokenHash, isRevoked:false }, {$set: {isRevoked: true}} , {new: false} ) ;
 
   if (!session || session.isRevoked) {
     await Sessions.updateMany(
@@ -71,8 +69,8 @@ const refreshTokenService = async (res, req, meta) => {
       phone: user.phone,
       role: user.role,
     },
-    accessToken,
-    refereshToken,
+    accessToken: token.accessToken,
+    refreshToken: token.refreshToken,
   };
 };
 

@@ -9,7 +9,7 @@ const {
 } = require("../../services/auth/auth.service");
 
 const registerService = async (res, userData, meta) => {
-  const { name, email, phone, password, role } = userData;
+  const { name, email, phone, password, role="customer" } = userData;
 
   //check user not exit
   const emailTaken = await Users.exists({ email: email });
@@ -59,7 +59,7 @@ const registerService = async (res, userData, meta) => {
       role: user.role,
     },
     accessToken: token.accessToken,
-    refereshToken: token.refereshToken,
+    refreshToken: token.refreshToken,
   };
 };
 

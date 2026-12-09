@@ -29,8 +29,8 @@ const createRefreshToken = (user) => {
 const createAccessTokenRefreshToken = (res, payload) => {
   //create tokens
   const accessToken = createAccessToken(payload);
-  const refereshToken = createRefreshToken(payload);
-  const hashedRefreshToken = hashToken(refereshToken);
+  const refreshToken = createRefreshToken(payload);
+  const hashedRefreshToken = hashToken(refreshToken);
 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
@@ -39,7 +39,7 @@ const createAccessTokenRefreshToken = (res, payload) => {
     maxAge: 15 * 60 * 1000,
   });
 
-  res.cookie("refreshToken", refereshToken, {
+  res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV == "production",
     sameSite: "strict",
@@ -48,7 +48,7 @@ const createAccessTokenRefreshToken = (res, payload) => {
 
   const createAccessTokenRefreshToken = {
     accessToken,
-    refereshToken,
+    refreshToken,
     hashedRefreshToken,
   };
 

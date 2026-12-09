@@ -72,7 +72,7 @@ const refreshTokenController = async (req, res, next) => {
       ipAddress: req.ip || "Unkown",
     };
 
-    const refreshToken = await refreshTokenService(req, res, meta);
+    const refreshToken = await refreshTokenService(res, req, meta);
     const response = new ApiResponse(
       200,
       refreshToken,

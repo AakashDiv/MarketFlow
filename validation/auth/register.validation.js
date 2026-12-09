@@ -2,7 +2,7 @@ const Users = require("../../models/users/users.model");
 const { BadRequest } = require("../../utils/index");
 
 const registerValidation = async (req, res, next) => {
-  const { name, email, phone, password, role } = req.body;
+  const { name, email, phone, password,role="customer" } = req.body;
 
   //check all fields are required
   if (
@@ -12,8 +12,7 @@ const registerValidation = async (req, res, next) => {
     !name.lastname ||
     !email ||
     !phone ||
-    !password ||
-    !role
+    !password
   ) {
     return next(new BadRequest("All Fields are required"));
   }
@@ -27,25 +26,18 @@ const registerValidation = async (req, res, next) => {
 
   const phoneRegex = /^\d{10}$/;
   if (typeof phone !== "string" || !phoneRegex.test(phone.trim())) {
-    return next(
-      BadRequest(
-        "Phone Number should be less 10 and not greater then 10 and its should be number",
-      ),
-    );
+     throw new BadRequest("Phone Number should be less 10 and not greater then 10 and its should be number")
   }
 
   const passRegex = /^[A-Za-z]\w{7,14}$/;
   if (!passRegex.test(password)) {
-    return next(
-      new BadRequest(
-        "Password must be 8–15 characters, start with a letter, and contain only letters, numbers, or underscores",
-      ),
-    );
+    throw new BadRequest(
+        "Password must be 8–15 characters, start with a letter, and contain only letters, numbers, or underscores",);
   }
 
   const allowRole = ["customer", "vendor"];
   if (!allowRole.includes(role)) {
-    return next(new BadRequest("Invalid role provided"));
+    throw new BadRequest("Invalid role provided");
   }
 
   req.body.name = {

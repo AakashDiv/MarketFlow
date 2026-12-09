@@ -16,7 +16,7 @@ const loginService = async (res, userData, meta = {}) => {
   //check password compare
   const isPasswordValid = await user.comparePassword(password);
   if (!isPasswordValid) {
-    throw new BadRequest("Password incorrect");
+    throw new BadRequest("Invalid email or password");
   }
 
   const payload = {
@@ -47,7 +47,7 @@ const loginService = async (res, userData, meta = {}) => {
       role: user.role,
     },
     accessToken: token.accessToken,
-    refereshToken: token.refereshToken,
+    refreshToken: token.refreshToken,
   };
 };
 

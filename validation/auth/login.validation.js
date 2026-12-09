@@ -2,27 +2,21 @@
 const {BadRequest} = require("../../utils/index")
 
 const loginValidation = async(req, res, next)=>{
-          const{name, email , password} = req.body;
+          const{ email , password} = req.body;
 
           //check all fields
-          if(!name || typeof name !== "object" || !name.firstname || !name.lastname || !email || !password ){
-                return next(new BadRequest('All Fields are required'))
+          if(!email || typeof email !== "string"    || !password || typeof password !== "string" ){
+                throw new BadRequest('Invaild email or password')
           }
 
 
-        const cleanEmail = email.trim().lowerCase();
+        const cleanEmail = email.trim().toLowerCase();
           const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
           if (!emailRegex.test(cleanEmail)) {
-            return next(new BadRequest("Please provide a valid email address"));
+            throw new BadRequest("Please provide a valid email address");
           }
 
        
-
-
-            req.body.name = {
-                 firstname: name.firstname.trim(),
-                 lastname: name.lastname.trim()
-            }
 
             req.body.email = cleanEmail;
             
