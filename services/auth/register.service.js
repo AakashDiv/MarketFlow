@@ -1,16 +1,21 @@
 const Users = require("../../models/users/users.model");
-const Sessions = require("../../models/sessions/sessions.model")
+const Sessions = require("../../models/sessions/sessions.model");
 const BadRequest = require("../../utils/BadRequest");
-const {createAccessToken, createRefreshToken, hashToken} = require("../../services/auth/auth.service")
+const {
+  createAccessToken,
+  createRefreshToken,
+  hashToken,
+  createAccessTokenRefreshToken,
+} = require("../../services/auth/auth.service");
 
-const registerService = async (userData) => {
+const registerService = async (res, userData, meta) => {
   const { name, email, phone, password, role } = userData;
 
   //check user not exit
   const emailTaken = await Users.exists({ email: email });
 
   if (emailTaken) {
-     throw new Error (new BadRequest("User already register"));
+    throw new BadRequest("User already register");
   }
 
   //create user
@@ -26,54 +31,36 @@ const registerService = async (userData) => {
   });
 
   const payload = {
-      userID: user._id,
-      role: user.role
-  }
+    userID: user._id,
+    role: user.role,
+  };
+
   //Create Access token
-  const accessToken = await createAccessToken(payload);
-  const refereshToken = await createRefreshToken(payload);
-  const hashedRefreshToken = hashToken(refereshToken)
+  const token = createAccessTokenRefreshToken(res, payload);
 
-  res.cookie("accessToken",accessToken, {
-       httpOnly:true,
-       secure: process.env.NODE_ENV === "production",
-       sameSite:"strict",
-       maxAge: 15 * 60 * 1000
-  } );
-
-  //Create Refreshtoken token
-   res.cookie("refereshToken",refereshToken, {
-       httpOnly:true,
-       secure: process.env.NODE_ENV === "production",
-       sameSite:"strict",
-       maxAge: 7 * 24 * 60 * 60 * 1000
+  await Sessions.create({
+    userId: user._id,
+    refreshToken: token.hashedRefreshToken,
+    isRevoked: false,
+    userAgent: meta.userAgent,
+    ipAddress: meta.ipAddress,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
 
-     await Sessions.create({
-       userId: user._id,
-       refreshToken: hashedRefreshToken,
-       isRevoked: false,
-       userAgent: meta.userAgent,
-       ipAddress: meta.ipAddress,
-       expireAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
-  })
-
-
   return {
-  user: {
-    id: user._id,
-   name: {
-         firstname: user.name.firstname,
-         lastname: user.name.lastname,
+    user: {
+      id: user._id,
+      name: {
+        firstname: user.name.firstname,
+        lastname: user.name.lastname,
+      },
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
     },
-    email: user.email,
-    phone: user.phone,
-    role: user.role,
-  }, 
-  accessToken,
-  refereshToken,
-  
-} 
-}
+    accessToken: token.accessToken,
+    refereshToken: token.refereshToken,
+  };
+};
 
 module.exports = registerService;

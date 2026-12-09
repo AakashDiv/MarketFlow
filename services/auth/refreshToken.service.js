@@ -1,98 +1,79 @@
-
-const Sessions = require("../../models/sessions/sessions.model")
-const Users = require("../../models/users/users.model")
-const {Unauthorized} = require("../../utils/index");
+const Sessions = require("../../models/sessions/sessions.model");
+const Users = require("../../models/users/users.model");
+const { Unauthorized } = require("../../utils/index");
 const JWT = require("jsonwebtoken");
-const {createAccessToken, createRefreshToken, hashToken} = require("../../services/auth/auth.service")
+const {
+  createAccessToken,
+  createRefreshToken,
+  hashToken,
+  createAccessTokenRefreshToken,
+} = require("../../services/auth/auth.service");
 
-const refreshTokenService = async(req)=>{
-           const incomingToken = req.cookies.refreshToken
-           if(!incomingToken){
-                return next(new Unauthorized("refresh token missing") ) 
-           } 
-        let decode
-        try {
-           decode =  JWT.verify(incomingToken, process.env.REFRESH_TOKEN_SECRET);
-        } catch (error) {
-            return next(new Unauthorized("Invalid or expired refresh token"))
-        }
-        let tokenHash = hashToken(incomingToken)
+const refreshTokenService = async (res, req, meta) => {
+  const incomingToken = req.cookies.refreshToken;
+  if (!incomingToken) {
+    return next(new Unauthorized("refresh token missing"));
+  }
+  let decode;
+  try {
+    decode = JWT.verify(incomingToken, process.env.REFRESH_TOKEN_SECRET);
+  } catch (error) {
+    throw new Unauthorized("Invalid or expired refresh token");
+  }
+  let tokenHash = hashToken(incomingToken);
 
-        //check session
-        const session = await Sessions.findOne({refreshToken :tokenHash})
-        
+  //check session
+  const session = await Sessions.findOne({ refreshToken: tokenHash });
 
-     if(!session || session.isRevoked){
-        await Sessions.updateMany(
-            {userId: decode.userID},
-            {$set : {isRevoked: true}}
-        )
-          throw new Error (new Unauthorized("session reuse detect. please login again"))
-     }
+  if (!session || session.isRevoked) {
+    await Sessions.updateMany(
+      { userId: decode.userID },
+      { $set: { isRevoked: true } },
+    );
+    throw new Unauthorized("session reuse detect. please login again");
+  }
 
+  if (session.expiresAt <= new Date()) {
+    throw new Unauthorized("Session expired");
+  }
 
-     if(session.expireAt <= new Date()){
-           throw new Error(new Unauthorized("Session expired"))
-     }
+  const user = await Users.findById(decode.userID);
 
+  if (!user) {
+    await Sessions.deleteOne({ _id: session._id });
+    throw new Unauthorized("user no longer exist");
+  }
 
-     const user = await Users.findById(decode.userID);
+  const payload = {
+    userID: user._id,
+    role: user.role,
+  };
 
-     if(!user){
-            await Sessions.deleteOne({_id: session._id})
-            throw new Error(new Unauthorized("user no longer exist"))
-     }
+  const token = createAccessTokenRefreshToken(res, payload);
 
-const payload = {
-     userID: user._id,
-     role: user.role
-}
-       //Create Access token
-  const accessToken = await createAccessToken(payload);
-  const refereshToken = await createRefreshToken(payload);
-  const hashedRefreshToken = hashToken(refereshToken)
-
-  res.cookie("accessToken",accessToken, {
-       httpOnly:true,
-       secure: process.env.NODE_ENV === "production",
-       sameSite:"strict",
-       maxAge: 15 * 60 * 1000
-  } );
-
-  //Create Refreshtoken token
-   res.cookie("refereshToken",refereshToken, {
-       httpOnly:true,
-       secure: process.env.NODE_ENV === "production",
-       sameSite:"strict",
-       maxAge: 7 * 24 * 60 * 60 * 1000
+  await Sessions.create({
+    userId: user._id,
+    refreshToken: token.hashedRefreshToken,
+    isRevoked: false,
+    userAgent: meta.userAgent,
+    ipAddress: meta.ipAddress,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
 
-     await Sessions.create({
-       userId: user._id,
-       refreshToken: hashedRefreshToken,
-       isRevoked: false,
-       userAgent: meta.userAgent,
-       ipAddress: meta.ipAddress,
-       expireAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 )
-  })
-
-
- return {
-      user: {
-    id: user._id,
-   name: {
-         firstname: user.name.firstname,
-         lastname: user.name.lastname,
+  return {
+    user: {
+      id: user._id,
+      name: {
+        firstname: user.name.firstname,
+        lastname: user.name.lastname,
+      },
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
     },
-    email: user.email,
-    phone: user.phone,
-    role: user.role,
-  }, 
-  accessToken,
-  refereshToken,
- }
+    accessToken,
+    refereshToken,
+  };
+};
 
-
-}
-
-module.exports = refreshTokenService
+module.exports = refreshTokenService;

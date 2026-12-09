@@ -1,8 +1,9 @@
 const registerService = require("../../services/auth/register.service");
 const loginService = require("../../services/auth/login.service");
-const refreshTokenService = require("../../services/auth/refreshToken.service")
-const logoutService = require("../../services/auth/logout.service")
-const userProfileService = require("../../services/auth/userProfile.service")
+const refreshTokenService = require("../../services/auth/refreshToken.service");
+const logoutService = require("../../services/auth/logout.service");
+const userProfileService = require("../../services/auth/userProfile.service");
+const createAccessTokenRefreshToken = require("../../services/auth/auth.service");
 
 const {
   CustomApiError,
@@ -11,22 +12,25 @@ const {
 } = require("../../utils/index");
 const registerValidation = require("../../validation/auth/register.validation");
 
+const clearAuthCookies = (res) => {
+  const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV == "production",
+    sameSite: "strict",
+  };
 
-const clearAuthCookies = (res)=>{
-         const cookieOptions = {
-         httpOnly: true,
-         secure: process.env.NODE_ENV == "production",
-         sameSite: "strict"
-     }
-
-      res.clearCookie("accessToken", cookieOptions);
-      res.clearCookie("refreshToken", cookieOptions);
-}
+  res.clearCookie("accessToken", cookieOptions);
+  res.clearCookie("refreshToken", cookieOptions);
+};
 
 //Register controller
 const registerController = async (req, res, next) => {
   try {
-    const newuser = await registerService(req.body);
+    const meta = {
+      userAgent: req.headers["user-agent"] || "Unknown",
+      ipAddress: req.ip || "Unkown",
+    };
+    const newuser = await registerService(res, req.body, meta);
 
     const response = new ApiResponse(
       201,
@@ -43,51 +47,58 @@ const registerController = async (req, res, next) => {
 
 //Login controller
 const loginController = async (req, res, next) => {
-    try {
-      
-       const loginUser = await loginService(req.body);
+  try {
+    const meta = {
+      userAgent: req.headers["user-agent"] || "Unkown",
+      ipAddress: req.ip || "Unkown",
+    };
 
-       const response = new ApiResponse(200, loginUser, "user login successfully");
+    const loginUser = await loginService(res, req.body, meta);
 
-       return res.status(200).json(response)
+    const response = new ApiResponse(200, loginUser, "user login successfully");
 
-    } catch (error) {
-      console.log("failed to login", error.message);
-      return next(error)
-    }
+    return res.status(200).json(response);
+  } catch (error) {
+    console.log("failed to login", error.message);
+    return next(error);
+  }
 };
 
 //RefreshToken controller
 const refreshTokenController = async (req, res, next) => {
-      try {
-        
-        const refreshToken = await refreshTokenService(req, res, next);
-        const response = new ApiResponse(200, refreshToken, "Tokens refreshed successfully")
-        return res.status(200).json(response)
+  try {
+    const meta = {
+      userAgent: req.headers["user-agent"] || "Unkown",
+      ipAddress: req.ip || "Unkown",
+    };
 
-      } catch (error) {
-        console.log("failed to refreshtoken", error.message)
-        return next(error)
-      }
-
-
+    const refreshToken = await refreshTokenService(req, res, meta);
+    const response = new ApiResponse(
+      200,
+      refreshToken,
+      "Tokens refreshed successfully",
+    );
+    return res.status(200).json(response);
+  } catch (error) {
+    console.log("failed to refreshtoken", error.message);
+    return next(error);
+  }
 };
 
 //Logout controller
 const logoutController = async (req, res, next) => {
-       try {
-          const incomingToken = req.cookies?.refreshToken
-          const logoutUser = await logoutService(incomingToken);
-  
-           clearAuthCookies(res)
+  try {
+    const incomingToken = req.cookies?.refreshToken;
+    const logoutUser = await logoutService(incomingToken);
 
-          const response = new ApiResponse(200, logoutUser, "Logout successfully");
-          res.status(200).json(response)
+    clearAuthCookies(res);
 
-       } catch (error) {
-          console.log("failed to logtout", error.message);
-          return next(error)
-       }
+    const response = new ApiResponse(200, logoutUser, "Logout successfully");
+    res.status(200).json(response);
+  } catch (error) {
+    console.log("failed to logtout", error.message);
+    return next(error);
+  }
 };
 
 //Forgot controller
@@ -97,18 +108,21 @@ const forgotController = async (req, res, next) => {
 
 //Get Profile controller
 const profileController = async (req, res, next) => {
-        try {
-           const userId = req.user.userID;
-           const userProfile = await userProfileService(userId) 
-           
-           const response = new ApiResponse(200, userProfile, "profile data fetch successfully");
+  try {
+    const userId = req.user.userID;
+    const userProfile = await userProfileService(userId);
 
-           res.status(200).json(response)
+    const response = new ApiResponse(
+      200,
+      userProfile,
+      "profile data fetch successfully",
+    );
 
-        } catch (error) {
-          console.log("failed to get user profile", error.message);
-          return next(error)
-        }
+    res.status(200).json(response);
+  } catch (error) {
+    console.log("failed to get user profile", error.message);
+    return next(error);
+  }
 };
 
 module.exports = {
