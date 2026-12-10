@@ -1,35 +1,32 @@
-
-const mongoose = require("mongoose")
+const mongoose = require("mongoose");
 const Users = require("../../models/users/users.model");
-const Vendor = require("../../models/vendor/vendor.model")
-const {BadRequest, NotFound, Forbidden} = require("../../utils/index")
+const Vendor = require("../../models/vendor/vendor.model");
+const { BadRequest, NotFound, Forbidden } = require("../../utils/index");
 
-const singleVendor = async(userId, vendorId)=>{
- 
-      const user = await Users.findById(userId).select("role").lean();
+const singleVendor = async (userId, vendorId) => {
+  const user = await Users.findById(userId).select("role").lean();
 
-      if(!user){
-           throw new NotFound("vendor not found")
-      }
+  if (!user) {
+    throw new NotFound("vendor not found");
+  }
 
-      if(user.role !== "admin"){
-           throw new Forbidden("you do not have permission to access this resouce")
-      }
+  if (user.role !== "admin") {
+    throw new Forbidden("you do not have permission to access this resouce");
+  }
 
-      //check req params user id  in vendor
-        
-      if(!vendorId || !mongoose.Type.ObjectId.isValid(vendorId) ){
-           throw new BadRequest("please provide vendor id")
-      }
+  //check req params user id  in vendor
 
-      const vendor = await Vendor.findById(vendorId);
+  if (!vendorId || !mongoose.Types.ObjectId.isValid(vendorId)) {
+    throw new BadRequest("please provide vendor id");
+  }
 
-      if(!vendor){
-           throw new NotFound("vendor doest not exist")
-      }
+  const vendor = await Vendor.findById(vendorId);
 
-      return vendor;
+  if (!vendor) {
+    throw new NotFound("vendor doest not exist");
+  }
 
-}
+  return vendor;
+};
 
-module.exports = singleVendor
+module.exports = singleVendor;
