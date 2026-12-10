@@ -28,9 +28,10 @@ const vendorValidation = (req, res, next) => {
     !businessEmail ||
     !businessPhone ||
     !businessAddress ||
-    !gstNumber ||
     !documents ||
-    typeof documents !== "object"
+    typeof documents !== "object" || 
+    !documents?.panCard || typeof documents?.panCard != "string" || 
+    !documents?.accountProof || typeof documents?.accountProof != "string" 
   ) {
     return next(new BadRequest("All fields are required"));
   }
@@ -44,7 +45,8 @@ const vendorValidation = (req, res, next) => {
 
   //phone validation
   const phoneRegex = /^\d{10}$/;
-  if (!phoneRegex.test(businessPhone)) {
+  const cleanPhone = businessName.trim()
+  if (!phoneRegex.test(cleanPhone)) {
     return next(
       new BadRequest(
         "Phone Number should be less 10 and not greater then 10 and its should be number",
@@ -52,8 +54,22 @@ const vendorValidation = (req, res, next) => {
     );
   }
 
+
+  if(gstNumber !== undefined && gstNumber !== ""){
+    const cleanGst = String(gstNumber).trim().toUpperCase();
+    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+    if (!gstRegex.test(cleanGst)) {
+      return next(new BadRequest("Please provide a valid 15-character GSTIN"));
+    }
+    req.body.gstNumber = cleanGst
+  }else{
+     delete req.body.gstNumber;
+  }
+
+
   req.body.businessEmail = cleanEmail;
-  req.body.businessPhone = businessPhone.trim();
+  req.body.businessPhone = cleanPhone;
+  req.body.slug = slug.trim().toLowerCase()
 
   return next();
 };
