@@ -74,7 +74,18 @@ const updateVendor = async (req, res, next) => {
 };
 
 //delete vendor
-const deleteVendor = async (req, res, next) => {};
+const deleteVendor = async (req, res, next) => {
+       try {
+        const userId = req.user.userID
+           const {id: vendorID} = req.params
+           const vendorData = await singleVendor(userId,vendorID );
+           
+
+       } catch (error) {
+        console.log("failed to  delete vendor", error.message)
+     return next(error)
+       }
+};
 
 module.exports = {
    createVendor,
