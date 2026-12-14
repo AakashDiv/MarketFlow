@@ -1,27 +1,23 @@
-
-const mongoose = require("mongoose")
-const Users = require("../../models/users/users.model");
 const Category = require("../../models/category/category.model");
-const {NotFound, Forbidden} = require("../../utils/index")
+const { NotFound, Forbidden } = require("../../utils/index");
 
-const getAllCategories = async(userId)=>{
+const getAllCategories = async (query = {}) => {
+  const filter = {};
 
-    const user = await Users.findById(userId).select("role").lean();
+  if (query.level) {
+    filter.level = query.level;
+  }
 
-    if(!user){
-          throw new NotFound("user does not exist")
-    }
+  if (query.parentCategory) {
+    filter.parentCategory = query.parentCategory ? null : query.parentCategory;
+  }
 
-    if(user.role !== "admin"){
-          throw new Forbidden("you do not have permission")
-    }
+  const allCategories = await Category.find(filter)
+    .populate("parentCategory", "title", "level")
+    .sort({ level: 1, title: 1 })
+    .lean();
 
+  return allCategories;
+};
 
-    const allCaetgories = await Category.find({});
-
-    return allCaetgories
-
-
-}
-
-module.exports = getAllCategories
+module.exports = getAllCategories;
