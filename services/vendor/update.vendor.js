@@ -6,23 +6,31 @@ const { NotFound, Forbidden, BadRequest } = require("../../utils/index");
 const updateVendorService = async (userId, vendorId, updateData) => {
   const user = await Users.findById(userId).select("role");
 
-  if (!user) {
-    throw new NotFound("user does not exist");
-  }
-
-  if (user.role !== "admin") {
-    throw new Forbidden("you do not have permission to access this resource");
-  }
-
-  if (!vendorId || !mongoose.Types.ObjectId.isValid(vendorId)) {
+ if (!vendorId || !mongoose.Types.ObjectId.isValid(vendorId)) {
     throw new BadRequest("please provide vendor id");
   }
 
-  const vendor = await Vendor.findById(vendorId);
+
+   const vendor = await Vendor.findById(vendorId);
 
   if (!vendor) {
     throw new NotFound("vendor does not exist");
   }
+
+
+  if (!user) {
+    throw new NotFound("user does not exist");
+  }
+
+ 
+  const isAdmin = user.role === "admin";
+  const isOwner = vendor.user.toString() == userId
+
+  if (!isAdmin && !isOwner  ) {
+    throw new Forbidden("you do not have permission to access this resource");
+  }
+
+ 
 
   //allowfileds
   const allowedFields = [
@@ -71,6 +79,9 @@ const updateVendorService = async (userId, vendorId, updateData) => {
     uniqueChecks.push({ gstNumber: filteredUpdates.gstNumber });
   }
 
+
+ if(uniqueChecks.length > 0){
+
   const duplicate = await Vendor.findOne({
     _id: { $ne: vendorId },
     $or: uniqueChecks,
@@ -79,11 +90,13 @@ const updateVendorService = async (userId, vendorId, updateData) => {
   if (duplicate) {
     throw new BadRequest("email, slug, gst number already in use");
   }
+ }
+
+  
 
   //check status
 
   if (filteredUpdates.status == "approved") {
-    filteredUpdates.user = userId;
     filteredUpdates.approvedBy = userId;
     filteredUpdates.approvedAt = new Date();
     filteredUpdates.rejectionReason = undefined;
@@ -99,7 +112,7 @@ const updateVendorService = async (userId, vendorId, updateData) => {
   const updateVendor = await Vendor.findByIdAndUpdate(
     vendorId,
     { $set: filteredUpdates },
-    { new: true, runValidator: true },
+    { new: true, runValidators: true },
   );
 
   return updateVendor;

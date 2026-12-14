@@ -29,10 +29,10 @@ const applyVendorService = async (userId, vendorData) => {
       throw new BadRequest("you have already apply for vendor")
   }
 
-  const duplicationFileds = [{user: userId}, businessEmail, slug];
+  const duplicationFileds = [{user: userId}, {businessEmail}, {slug}];
 
   if(gstNumber){
-     duplicationFileds.push(gstNumber)
+     duplicationFileds.push({gstNumber})
   }
 
   const existingVendor = await Vendor.findOne({$or: duplicationFileds})

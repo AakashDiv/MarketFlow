@@ -3,7 +3,8 @@ const {
   getAllVendors,
   singleVendor,
   updateVendorService,
-  deleteVendor,
+  deleteVendorService,
+  statusVendorService
 } = require("../../services/vendor/index");
 const { ApiResponse } = require("../../utils/index");
 
@@ -95,7 +96,7 @@ const deleteVendor = async (req, res, next) => {
   try {
     const userId = req.user.userID;
     const { id: vendorID } = req.params;
-    const vendorData = await deleteVendor(userId, vendorID);
+    const vendorData = await deleteVendorService(userId, vendorID);
 
     const response = new ApiResponse(
       200,
@@ -112,6 +113,14 @@ const deleteVendor = async (req, res, next) => {
 
 const statusVendor = async (req, res, next) => {
   try {
+    const userId = req.user.userID;
+    const vendorId = req.params.id
+    const statusvendor = await statusVendorService(userId, vendorId, req.body);
+
+    const response = new ApiResponse(200, statusvendor, "vendor status update succesfully");
+
+    return res.status(200).json(response)
+
   } catch (error) {
     console.log("failed to update vendor status", error.message);
     return next(error);

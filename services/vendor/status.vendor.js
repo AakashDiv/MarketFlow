@@ -18,8 +18,8 @@ const statusVendorService = async (userId, vendorId, updateStatus) => {
     throw new BadRequest("vendor is invalid");
   }
 
-  const status = updateStatus.status.trim().toLowerCase();
-  const rejectionReason = updateStatus.status.trim();
+  const status = updateStatus?.status?.trim()?.toLowerCase();
+  const rejectionReason = updateStatus?.rejectionReason.trim();
 
   if (!status || !["approved", "rejected"].includes(status)) {
     throw new BadRequest("status must be approved or reject");
@@ -41,9 +41,9 @@ const statusVendorService = async (userId, vendorId, updateStatus) => {
       (vendor.approvedAt = new Date()));
     vendor.rejectionReason = undefined;
 
-    await Users.findOneAndUpdate(vendor.user, { $set: { role: "vendor" } });
+    await Users.updateOne({_id: vendor.user}, { $set: { role: "vendor" } });
   } else if (status == "rejected") {
-    if (!vendor.rejectionReason) {
+    if (!rejectionReason) {
       throw new BadRequest("rejection reason is required");
     }
     ((vendor.status = "rejected"),
@@ -51,7 +51,7 @@ const statusVendorService = async (userId, vendorId, updateStatus) => {
       (vendor.approvedAt = new Date()));
     vendor.rejectionReason = rejectionReason;
 
-    await Vendor.updateOne(
+    await Users.updateOne(
       { _id: vendor.user, role: "vendor" },
       { $set: { role: "customer" } },
     );
@@ -61,3 +61,6 @@ const statusVendorService = async (userId, vendorId, updateStatus) => {
 
   return vendor;
 };
+
+
+module.exports = statusVendorService

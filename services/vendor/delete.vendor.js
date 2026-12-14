@@ -3,7 +3,7 @@ const Users = require("../../models/users/users.model");
 const Vendor = require("../../models/vendor/vendor.model");
 const { NotFound, Forbidden, BadRequest } = require("../../utils/index");
 
-const deleteVendor = async (userId, vendorId) => {
+const deleteVendorService = async (userId, vendorId) => {
   const user = await Users.findById(userId).select("role").lean();
 
   if (!user) {
@@ -34,11 +34,11 @@ const deleteVendor = async (userId, vendorId) => {
 
   //role back to custmer
   await Users.updateOne(
-    { _id: vendorDelete, role: "vendor" },
+    { _id: vendorDelete.user, role: "vendor" },
     { $set: { role: "customer" } },
   );
 
   return vendorDelete;
 };
 
-module.exports = deleteVendor;
+module.exports = deleteVendorService;

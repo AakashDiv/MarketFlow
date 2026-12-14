@@ -12,7 +12,6 @@ const vendorValidation = (req, res, next) => {
     businessAddress,
     gstNumber,
     documents,
-    status = "pending",
   } = req.body;
 
   //check incoming requiest
@@ -45,11 +44,11 @@ const vendorValidation = (req, res, next) => {
 
   //phone validation
   const phoneRegex = /^\d{10}$/;
-  const cleanPhone = businessName.trim()
+  const cleanPhone = businessPhone.trim()
   if (!phoneRegex.test(cleanPhone)) {
     return next(
       new BadRequest(
-        "Phone Number should be less 10 and not greater then 10 and its should be number",
+        "Phone number must be exactly 10 digits",
       ),
     );
   }
