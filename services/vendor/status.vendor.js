@@ -19,7 +19,7 @@ const statusVendorService = async (userId, vendorId, updateStatus) => {
   }
 
   const status = updateStatus?.status?.trim()?.toLowerCase();
-  const rejectionReason = updateStatus?.rejectionReason.trim();
+  const rejectionReason = updateStatus?.rejectionReason?.trim();
 
   if (!status || !["approved", "rejected"].includes(status)) {
     throw new BadRequest("status must be approved or reject");
