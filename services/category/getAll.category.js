@@ -1,7 +1,7 @@
 const Category = require("../../models/category/category.model");
 const { NotFound, Forbidden } = require("../../utils/index");
 
-const getAllCategories = async (query = {}) => {
+const getAllCategoriesService = async (query = {}) => {
   const filter = {};
 
   if (query.level) {
@@ -9,15 +9,15 @@ const getAllCategories = async (query = {}) => {
   }
 
   if (query.parentCategory) {
-    filter.parentCategory = query.parentCategory ? null : query.parentCategory;
+    filter.parentCategory = query.parentCategory == "null" ? null : query.parentCategory;
   }
 
   const allCategories = await Category.find(filter)
-    .populate("parentCategory", "title", "level")
+    .populate("parentCategory" , "title  level")
     .sort({ level: 1, title: 1 })
     .lean();
 
   return allCategories;
 };
 
-module.exports = getAllCategories;
+module.exports = getAllCategoriesService;

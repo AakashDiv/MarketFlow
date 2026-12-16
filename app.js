@@ -24,6 +24,7 @@ const errorHandler = require("./middlewares/errorHandler");
 //routes
 const authRoute = require("./routes/auth/auth.route");
 const vendorRoute = require("./routes/vendor/vendor.route")
+const categoryRoute = require("./routes/category/category.route")
 
 app.get("/", (req, res) => {
   return res.status(200).json({
@@ -63,7 +64,8 @@ app.get("/api/v1/error-test", (req, res) => {
 
 //routes handle
 app.use("/api/v1", authRoute);
-app.use("/api/v1", vendorRoute)
+app.use("/api/v1", vendorRoute);
+app.use("/api/v1", categoryRoute);
 
 app.use(notFound);
 app.use(errorHandler);

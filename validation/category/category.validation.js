@@ -10,15 +10,13 @@ const categoryValidation = (req, res, next)=>{
           return next(new BadRequest("please provide required fileds"))
       }
 
-      if(categoryImage &&  categoryImage !== undefined ||  categoryImage !== null ||
-        typeof categoryImage !== "string"
+      if(categoryImage != null && typeof categoryImage !== "string"
       ){ 
           return next(new BadRequest("image url should be valide"))
       }
 
  
-      if(parentCategory &&  parentCategory !== undefined ||  parentCategory !== null ||
-        typeof parentCategory !== "string")
+      if( parentCategory != null && typeof parentCategory !== "string")
         {
                return next(new BadRequest("please provide valide parent category id"))
         }
